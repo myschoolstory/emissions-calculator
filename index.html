@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoCalc - Emissions Comparison Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .card { background: white; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        .gradient-bg { background: linear-gradient(135deg, #064e3b 0%, #065f46 100%); }
+        input[type=range] { accent-color: #10b981; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header -->
+    <header class="gradient-bg text-white py-10 px-4 mb-8 shadow-lg">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold flex items-center gap-3">
+                    <i class="fas fa-leaf text-emerald-400"></i>
+                    EcoCalc Emissions Dashboard
+                </h1>
+                <p class="text-emerald-100 mt-2">Real-time energy impact analysis & carbon footprint calculation</p>
+            </div>
+            <div class="mt-6 md:mt-0 flex gap-4">
+                <div class="bg-white/10 px-4 py-2 rounded-lg backdrop-blur-sm">
+                    <p class="text-xs uppercase font-bold text-emerald-300">Target Efficiency</p>
+                    <p class="text-xl font-bold">85.4%</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pb-20 space-y-8">
+
+        <!-- Main Comparison Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Inputs Panel -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="card p-6">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <i class="fas fa-sliders-h text-emerald-600"></i>
+                        Source Parameters
+                    </h2>
+                    
+                    <div class="space-y-5">
+                        <!-- Energy Amount -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-600 mb-1">Energy Production (MWh)</label>
+                            <input type="number" id="energyAmount" value="100" class="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" oninput="updateCalculations()">
+                        </div>
+
+                        <!-- Efficiency Slider -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="text-sm font-semibold text-slate-600">Plant Efficiency (%)</label>
+                                <span id="effVal" class="text-sm font-bold text-emerald-600">45%</span>
+                            </div>
+                            <input type="range" id="efficiency" min="20" max="60" value="45" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="updateCalculations()">
+                            <p class="text-[10px] text-slate-400 mt-1">Higher efficiency reduces relative fuel consumption.</p>
+                        </div>
+
+                        <!-- Sustainability Practices Slider -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="text-sm font-semibold text-slate-600">Sustainability Practices (%)</label>
+                                <span id="susVal" class="text-sm font-bold text-emerald-600">0%</span>
+                            </div>
+                            <input type="range" id="sustainability" min="0" max="100" value="0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="updateCalculations()">
+                            <p class="text-[10px] text-slate-400 mt-1">Impact of reforestation, waste management efficiency, and CCS.</p>
+                        </div>
+                        
+                        <div>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="renewSourcing" class="w-4 h-4 accent-emerald-500" onchange="updateCalculations()">
+                                <span class="text-sm font-semibold text-slate-600">Certified Renewable Sourcing</span>
+                            </label>
+                            <p class="text-[10px] text-slate-400 mt-1">Reduces Biomass net emissions by an additional 40%.</p>
+                        </div>
+
+                        <hr class="border-slate-100">
+
+                        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                            <h3 class="text-sm font-bold text-emerald-800 mb-2 uppercase tracking-wider text-center">Global Impact Multiplier</h3>
+                            <div class="text-center">
+                                <span id="impactScore" class="text-4xl font-black text-emerald-600">0.0</span>
+                                <p id="impactLabel" class="text-xs font-semibold text-emerald-700 mt-1 italic">Low Impact</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Waste to Energy Panel -->
+                <div class="card p-6 bg-slate-800 text-white">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <i class="fas fa-recycle text-emerald-400"></i>
+                        Waste-to-Energy
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1 uppercase">Daily Waste Input (Tons)</label>
+                            <input type="number" id="wasteTons" value="50" class="w-full p-2 bg-slate-700 border-none rounded-lg text-white focus:ring-2 focus:ring-emerald-400 outline-none" oninput="updateWaste()">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-slate-700/50 p-3 rounded-lg border border-slate-600">
+                                <p class="text-[10px] text-slate-400 uppercase">Power Output</p>
+                                <p class="text-lg font-bold"><span id="wastePower">27.5</span> MWh</p>
+                            </div>
+                            <div class="bg-slate-700/50 p-3 rounded-lg border border-slate-600">
+                                <p class="text-[10px] text-slate-400 uppercase">Avoided CO2</p>
+                                <p class="text-lg font-bold text-emerald-400"><span id="wasteAvoided">12.5</span> t</p>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-slate-400 leading-tight">Calculation based on 550kWh per ton of MSW and avoided landfill methane emissions.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualization Panel -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="card p-6 h-full flex flex-col">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                        <h2 class="text-xl font-bold">CO₂ Emissions Comparison (Metric Tons)</h2>
+                        <div class="flex gap-2 mt-2 md:mt-0">
+                            <span class="flex items-center gap-1 text-xs font-bold text-slate-500">
+                                <span class="w-3 h-3 bg-[#f87171] rounded-full"></span> High
+                            </span>
+                            <span class="flex items-center gap-1 text-xs font-bold text-slate-500">
+                                <span class="w-3 h-3 bg-[#fbbf24] rounded-full"></span> Moderate
+                            </span>
+                            <span class="flex items-center gap-1 text-xs font-bold text-slate-500">
+                                <span class="w-3 h-3 bg-[#34d399] rounded-full"></span> Sustainable
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="relative flex-grow min-h-[400px]">
+                        <canvas id="emissionsChart"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-8">
+                        <div id="stat-coal" class="p-3 border-t-4 border-rose-500 bg-rose-50 rounded-b-lg">
+                            <p class="text-xs font-bold text-rose-800">COAL</p>
+                            <p class="text-xl font-black text-rose-600" id="coalVal">0</p>
+                            <p class="text-[10px] text-rose-500">Tons CO2</p>
+                        </div>
+                        <div id="stat-gas" class="p-3 border-t-4 border-amber-500 bg-amber-50 rounded-b-lg">
+                            <p class="text-xs font-bold text-amber-800">NATURAL GAS</p>
+                            <p class="text-xl font-black text-amber-600" id="gasVal">0</p>
+                            <p class="text-[10px] text-amber-500">Tons CO2</p>
+                        </div>
+                        <div id="stat-wood" class="p-3 border-t-4 border-emerald-500 bg-emerald-50 rounded-b-lg">
+                            <p class="text-xs font-bold text-emerald-800">WOOD PELLETS</p>
+                            <p class="text-xl font-black text-emerald-600" id="woodVal">0</p>
+                            <p class="text-[10px] text-emerald-500">Tons CO2</p>
+                        </div>
+                        <div id="stat-agri" class="p-3 border-t-4 border-teal-500 bg-teal-50 rounded-b-lg">
+                            <p class="text-xs font-bold text-teal-800">AGRI WASTE</p>
+                            <p class="text-xl font-black text-teal-600" id="agriVal">0</p>
+                            <p class="text-[10px] text-teal-500">Tons CO2</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Details Info Section -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="card p-8 border-l-8 border-emerald-500">
+                <h3 class="text-2xl font-bold mb-4">Why Biomass Matters?</h3>
+                <p class="text-slate-600 leading-relaxed">
+                    Unlike fossil fuels which release ancient carbon into the atmosphere, biomass is considered part of the current carbon cycle. 
+                    When sourced sustainably, the CO₂ released during combustion is offset by the CO₂ absorbed during the growth phase of the fuel source.
+                </p>
+                <div class="mt-4 flex gap-4">
+                    <div class="flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                        <i class="fas fa-check-circle"></i> Carbon Neutral Cycle
+                    </div>
+                    <div class="flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                        <i class="fas fa-check-circle"></i> Waste Diversion
+                    </div>
+                </div>
+            </div>
+            <div class="card p-8 border-l-8 border-slate-500">
+                <h3 class="text-2xl font-bold mb-4">Carbon Capture Impact</h3>
+                <p class="text-slate-600 leading-relaxed">
+                    By implementing Carbon Capture and Storage (CCS) technology, even traditional fossil plants can significantly reduce their footprint. 
+                    Our simulator shows how a 90% CCS efficiency can bring Natural Gas emissions below current biomass levels.
+                </p>
+                <button class="mt-4 px-6 py-2 bg-slate-800 text-white rounded-full font-bold hover:bg-slate-700 transition-colors" onclick="maximizeCCS()">
+                    Simulate Max CCS
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-100 py-10 border-t border-slate-200 mt-20">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="text-slate-500 text-sm">© 2023 EcoCalc - Advanced Energy Analysis Tool. Created for sustainable engineering simulations.</p>
+        </div>
+    </footer>
+
+    <script>
+        let emissionsChart;
+        
+        // Emission factors (kg CO2 per MWh)
+        const factors = {
+            coal: 1000,
+            gas: 490,
+            wood: 85,
+            agri: 45
+        };
+
+        function initChart() {
+            const ctx = document.getElementById('emissionsChart').getContext('2d');
+            emissionsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Coal', 'Natural Gas', 'Wood Pellets', 'Agri-Waste'],
+                    datasets: [{
+                        label: 'Metric Tons of CO₂',
+                        data: [0, 0, 0, 0],
+                        backgroundColor: [
+                            '#f87171', // rose 400
+                            '#fbbf24', // amber 400
+                            '#34d399', // emerald 400
+                            '#2dd4bf'  // teal 400
+                        ],
+                        borderRadius: 8,
+                        borderWidth: 0,
+                        barThickness: 60
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                display: true,
+                                color: '#e2e8f0'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Tons of CO₂'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y.toFixed(2) + ' Tons CO₂';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCalculations() {
+            const energy = parseFloat(document.getElementById('energyAmount').value) || 0;
+            const efficiency = parseFloat(document.getElementById('efficiency').value) / 45; // Base at 45%
+            const sustainability = parseFloat(document.getElementById('sustainability').value) / 100;
+            const isRenewable = document.getElementById('renewSourcing').checked;
+            
+            // Update labels
+            document.getElementById('effVal').innerText = document.getElementById('efficiency').value + '%';
+            document.getElementById('susVal').innerText = document.getElementById('sustainability').value + '%';
+
+            // Base Carbon reduction from Sustainability Practices
+            // Fossil fuels use it as CCS, Biomass uses it as lifecycle improvement
+            const fossilReduction = sustainability * 0.9; // Max 90% reduction for fossil
+            const biomassReduction = sustainability * 0.5; // Max 50% for biomass (harder to offset low values further)
+            const renewableBonus = isRenewable ? 0.6 : 1.0;
+
+            // Calculate values
+            // Formula: (Energy * Factor) / Efficiency Adjustment * (1 - Reduction)
+            const coalVal = ((energy * factors.coal) / 1000 / efficiency) * (1 - fossilReduction);
+            const gasVal = ((energy * factors.gas) / 1000 / efficiency) * (1 - fossilReduction);
+            const woodVal = ((energy * factors.wood) / 1000 / efficiency) * (1 - biomassReduction) * renewableBonus;
+            const agriVal = ((energy * factors.agri) / 1000 / efficiency) * (1 - biomassReduction) * renewableBonus;
+
+            // Update Chart
+            emissionsChart.data.datasets[0].data = [
+                coalVal.toFixed(1),
+                gasVal.toFixed(1),
+                woodVal.toFixed(1),
+                agriVal.toFixed(1)
+            ];
+            emissionsChart.update();
+
+            // Update stats
+            document.getElementById('coalVal').innerText = coalVal.toFixed(1);
+            document.getElementById('gasVal').innerText = gasVal.toFixed(1);
+            document.getElementById('woodVal').innerText = woodVal.toFixed(1);
+            document.getElementById('agriVal').innerText = agriVal.toFixed(1);
+
+            // Impact Score (0-10 scale, lower is better)
+            // Normalizing against a theoretical "Dirty Coal" standard
+            const worstCase = (energy * factors.coal) / 1000;
+            const currentTotal = coalVal; // Primary indicator is usually the fossil high point
+            const score = (currentTotal / worstCase) * 10;
+            const finalScore = Math.max(0.5, Math.min(10, score)).toFixed(1);
+            
+            const scoreEl = document.getElementById('impactScore');
+            const labelEl = document.getElementById('impactLabel');
+            scoreEl.innerText = finalScore;
+
+            if(finalScore < 2) {
+                scoreEl.className = "text-4xl font-black text-emerald-600";
+                labelEl.innerText = "Ecological Leader";
+                labelEl.className = "text-xs font-semibold text-emerald-700 mt-1 italic";
+            } else if(finalScore < 5) {
+                scoreEl.className = "text-4xl font-black text-amber-500";
+                labelEl.innerText = "Moderate Impact";
+                labelEl.className = "text-xs font-semibold text-amber-700 mt-1 italic";
+            } else {
+                scoreEl.className = "text-4xl font-black text-rose-500";
+                labelEl.innerText = "High Carbon Warning";
+                labelEl.className = "text-xs font-semibold text-rose-700 mt-1 italic";
+            }
+        }
+
+        function updateWaste() {
+            const tons = parseFloat(document.getElementById('wasteTons').value) || 0;
+            const energyYield = tons * 0.55; // 550kWh per ton
+            const avoidedCO2 = tons * 0.25; // Simple estimation for methane avoidance
+            
+            document.getElementById('wastePower').innerText = energyYield.toFixed(1);
+            document.getElementById('wasteAvoided').innerText = avoidedCO2.toFixed(1);
+        }
+
+        function maximizeCCS() {
+            document.getElementById('sustainability').value = 90;
+            document.getElementById('efficiency').value = 55;
+            updateCalculations();
+        }
+
+        // Initialize on load
+        window.onload = () => {
+            initChart();
+            updateCalculations();
+            updateWaste();
+        };
+    </script>
+</body>
+</html>
